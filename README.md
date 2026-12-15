@@ -4,14 +4,13 @@
 
 ``` console
 $ cc -o main main.c && ./main
-Written 7/7 bytes.
+Written 8/8 bytes.
 Generated file 'program.bin'.
 ```
 
-Then, edit line 171 from `#if 0` to `#if 1`, and run:
+Then, edit `#if 1` to `#if 0`, and run:
 
 ``` console
 $ cc -o main main.c && ./main program.bin
-65
 A
 ```

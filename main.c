@@ -6,9 +6,7 @@
 #define assert(condition)			\
   if (!(condition)) { abort(); }
 
-#ifndef R_COUNT
 #define R_COUNT 16
-#endif /* R_COUNT */
 
 typedef enum {
   OP_LDI = 0x0,   // ldi [rd] [imm]
@@ -20,10 +18,8 @@ typedef enum {
   OP_MOD = 0x6,   // mod [rd] [rs1] [rs2]
   OP_OUT = 0x7,   // out [rd]
   OP_PRNT = 0x8,  // prnt [rd]
-  /* OP_TRAP = 0x9,  // trap [rd] [rs1] [rs2] */
+  OP_TRAP = 0x9,  // trap [imm]
   OP_NOP = 0xA,   // nop
-  /* OP_WRITE = 0xB, // write [imm] */
-  /* OP_READ = 0xC, // read [rd] [imm:addr] */
   /* OP_SYSCALL = 0xD, // syscall [rd] [rs1] [rs2] */ // TODO
   OP_HALT = 0xF, // halt
 } Opcode;
@@ -160,6 +156,25 @@ void vm_run(VM *vm) {
 
     case OP_NOP:
       break;
+
+    case OP_TRAP: {
+      int code = vm->reg[0]; // syscall code
+      assert(code >= 0);
+      if (code == 0) { 		// write
+        int addr = vm->reg[1];
+        assert(addr < 65536);
+        uint16_t value = vm->reg[2];
+        vm->data_mem[addr] = value;
+      }
+      else if (code == 1) { // read
+        int addr = vm->reg[1];
+        assert(addr < 65536);
+        vm->reg[2] = vm->data_mem[addr];
+      }
+      else {
+        abort();
+      }
+    } break;
       
     default:
       vm->running = false;
@@ -171,9 +186,14 @@ void vm_run(VM *vm) {
 #if 1
 int main(void) {
   uint32_t program[] = {
-    ENCODE_I(OP_LDI, 0, 65),    ENCODE_I(OP_LDI, 1, '\n'),
-    ENCODE_R(OP_OUT, 0, 0, 0),  ENCODE_R(OP_PRNT, 1, 0, 0),
-    ENCODE_R(OP_PRNT, 0, 0, 0), ENCODE_R(OP_PRNT, 1, 0, 0),
+    // write 0, 65
+    ENCODE_I(OP_LDI, 0, 0),
+    ENCODE_I(OP_LDI, 1, 0),
+    ENCODE_I(OP_LDI, 2, 65),
+    ENCODE_X(OP_TRAP),
+    ENCODE_I(OP_LDI, 0, 1),
+    ENCODE_I(OP_LDI, 1, 0),
+    ENCODE_R(OP_PRNT, 2, 0, 0),
     ENCODE_X(OP_HALT),
   };
   size_t program_sz = sizeof(program) / sizeof(program[0]);
