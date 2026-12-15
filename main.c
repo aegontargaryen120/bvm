@@ -185,7 +185,7 @@ void vm_run(VM *vm) {
     case OP_JZ:
       imm = (instr >> 8) & 0xFFFF;
       assert(imm < vm->program_sz);
-      if (vm->stack[vm->sp - 1] == 1)
+      if (vm->stack[vm->sp - 1] == 0)
         vm->pc = imm;
       break;
 

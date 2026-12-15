@@ -10,6 +10,8 @@
 | `PRNT` vs `OUT` | `OUT` prints it with the format `%d`, while `PRNT` prints the register with the format `%c` |
 | `NOP` | Does nothing |
 | `HALT` | Cleanly exits the VM |
+| `CMP` | Compares two registers; pushes 1 if yes and 0 if no |
+| `JMP` and `JZ` | Unconditional and conditional jump based on top off stack |
 
 ## Traps
 
