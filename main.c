@@ -18,9 +18,8 @@ typedef enum {
   OP_MOD = 0x6,   // mod [rd] [rs1] [rs2]
   OP_OUT = 0x7,   // out [rd]
   OP_PRNT = 0x8,  // prnt [rd]
-  OP_TRAP = 0x9,  // trap [imm]
+  OP_TRAP = 0x9,  // trap
   OP_NOP = 0xA,   // nop
-  /* OP_SYSCALL = 0xD, // syscall [rd] [rs1] [rs2] */ // TODO
   OP_HALT = 0xF, // halt
 } Opcode;
 
