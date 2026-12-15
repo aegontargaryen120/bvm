@@ -24,6 +24,9 @@ typedef enum {
   OP_TRAP = 0x9,  // trap
   OP_NOP = 0xA,   // nop
   OP_PUSH = 0xB, // push [imm]
+  OP_CMP = 0xC, // cmp [rd] [rs1]
+  OP_JZ = 0xD, // jz [imm]
+  OP_JMP = 0xE, // jmp [imm]
   OP_HALT = 0xF, // halt
 } Opcode;
 

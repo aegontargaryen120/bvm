@@ -46,22 +46,26 @@ void vm_run(VM *vm) {
   while (vm->running && vm->pc < vm->program_sz) {
     instr = vm->program[vm->pc++];
     opcode = (instr >> 24) & 0xFF;
-    rd = (instr >> 16) & 0xFF;
-    assert(rd < R_COUNT);
 
     switch (opcode) {
     case OP_LDI:
+      rd = (instr >> 16) & 0xFF;
+      assert(rd < R_COUNT);
       imm = instr & 0xFFFF;
       vm->reg[rd] = imm;
       break;
 
     case OP_MOV:
+      rd = (instr >> 16) & 0xFF;
+      assert(rd < R_COUNT);
       rs1 = (instr >> 8) & 0xFF;
       assert(rs1 < R_COUNT);
       vm->reg[rd] = vm->reg[rs1];
       break;
 
     case OP_ADD:
+      rd = (instr >> 16) & 0xFF;
+      assert(rd < R_COUNT);
       rs1 = (instr >> 8) & 0xFF;
       rs2 = instr & 0xFF;
       assert(rs1 < R_COUNT);
@@ -71,6 +75,8 @@ void vm_run(VM *vm) {
       break;
 
     case OP_SUB:
+      rd = (instr >> 16) & 0xFF;
+      assert(rd < R_COUNT);
       rs1 = (instr >> 8) & 0xFF;
       rs2 = instr & 0xFF;
       assert(rs1 < R_COUNT);
@@ -80,6 +86,8 @@ void vm_run(VM *vm) {
       break;
 
     case OP_MUL:
+      rd = (instr >> 16) & 0xFF;
+      assert(rd < R_COUNT);
       rs1 = (instr >> 8) & 0xFF;
       rs2 = instr & 0xFF;
       assert(rs1 < R_COUNT);
@@ -89,6 +97,8 @@ void vm_run(VM *vm) {
       break;
 
     case OP_DIV:
+      rd = (instr >> 16) & 0xFF;
+      assert(rd < R_COUNT);
       rs1 = (instr >> 8) & 0xFF;
       rs2 = instr & 0xFF;
       assert(rs1 < R_COUNT);
@@ -99,6 +109,8 @@ void vm_run(VM *vm) {
       break;
 
     case OP_MOD:
+      rd = (instr >> 16) & 0xFF;
+      assert(rd < R_COUNT);
       rs1 = (instr >> 8) & 0xFF;
       rs2 = instr & 0xFF;
       assert(rs1 < R_COUNT);
@@ -109,10 +121,14 @@ void vm_run(VM *vm) {
       break;
 
     case OP_OUT:
+      rd = (instr >> 16) & 0xFF;
+      assert(rd < R_COUNT);
       printf("%d", vm->reg[rd]);
       break;
 
     case OP_PRNT:
+      rd = (instr >> 16) & 0xFF;
+      assert(rd < R_COUNT);
       printf("%c", vm->reg[rd]);
       break;
 
@@ -147,6 +163,36 @@ void vm_run(VM *vm) {
       assert(vm->sp < STACK_SIZE);
       vm->stack[vm->sp] = imm;
       vm->sp++;
+      break;
+
+    case OP_CMP:
+      rd = (instr >> 16) & 0xFF;
+      assert(rd < R_COUNT);
+      rs1 = (instr >> 8) & 0xFF;
+      assert(rs1 < R_COUNT);
+      if (vm->reg[rd] == vm->reg[rs1]) {
+	assert(vm->sp < STACK_SIZE);
+	vm->stack[vm->sp] = 1;
+	vm->sp++;
+      }
+      else {
+	assert(vm->sp < STACK_SIZE);
+	vm->stack[vm->sp] = 0;
+	vm->sp++;
+      }
+      break;
+
+    case OP_JZ:
+      imm = (instr >> 8) & 0xFFFF;
+      assert(imm < vm->program_sz);
+      if (vm->stack[vm->sp - 1] == 1)
+        vm->pc = imm;
+      break;
+
+    case OP_JMP:
+      imm = (instr >> 8) & 0xFFFF;
+      assert(imm < vm->program_sz);
+      vm->pc = imm;
       break;
       
     default:
