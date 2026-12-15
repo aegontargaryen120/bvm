@@ -1,42 +1,5 @@
 #include <stdio.h>
-#include <stdint.h>
-#include <stdlib.h>
-#include <stdbool.h>
-
-#define assert(condition)			\
-  if (!(condition)) { abort(); }
-
-#define R_COUNT 16
-
-typedef enum {
-  OP_LDI = 0x0,   // ldi [rd] [imm]
-  OP_MOV = 0x1,   // mov [rd] [rs1]
-  OP_ADD = 0x2,   // add [rd] [rs1] [rs2]
-  OP_SUB = 0x3,   // sub [rd] [rs1] [rs2]
-  OP_MUL = 0x4,   // mul [rd] [rs1] [rs2]
-  OP_DIV = 0x5,   // div [rd] [rs1] [rs2]
-  OP_MOD = 0x6,   // mod [rd] [rs1] [rs2]
-  OP_OUT = 0x7,   // out [rd]
-  OP_PRNT = 0x8,  // prnt [rd]
-  OP_TRAP = 0x9,  // trap
-  OP_NOP = 0xA,   // nop
-  OP_HALT = 0xF, // halt
-} Opcode;
-
-#define ENCODE_I(op, rd, imm)						\
-  (((uint32_t)(op) << 24) | ((uint32_t)(rd) << 16) | (uint16_t)(imm))
-#define ENCODE_R(op, rd, rs1, rs2)					\
-  (((uint32_t)(op) << 24) | ((uint32_t)(rd) << 16) | ((uint32_t)(rs1) << 8) | (uint8_t)(rs2))
-#define ENCODE_X(op) ((uint32_t)(op) << 24)
-
-typedef struct {
-  uint16_t reg[R_COUNT];
-  uint16_t data_mem[65536];
-  uint16_t pc;
-  uint32_t *program;
-  size_t program_sz;
-  bool running;
-} VM;
+#include "./main.h"
 
 void load_program_from_file(VM *vm, const char *path) {
   assert(vm != NULL);
