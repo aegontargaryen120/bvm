@@ -8,7 +8,7 @@
 
 #define assert(condition)			\
   if (!(condition)) { abort(); }
-
+#define STACK_SIZE 4096
 #define R_COUNT 16
 
 typedef enum {
@@ -23,6 +23,7 @@ typedef enum {
   OP_PRNT = 0x8,  // prnt [rd]
   OP_TRAP = 0x9,  // trap
   OP_NOP = 0xA,   // nop
+  OP_PUSH = 0xB, // push [imm]
   OP_HALT = 0xF, // halt
 } Opcode;
 
@@ -31,10 +32,13 @@ typedef enum {
 #define ENCODE_R(op, rd, rs1, rs2)					\
   (((uint32_t)(op) << 24) | ((uint32_t)(rd) << 16) | ((uint32_t)(rs1) << 8) | (uint8_t)(rs2))
 #define ENCODE_X(op) ((uint32_t)(op) << 24)
+#define ENCODE_A(op, imm) (((uint32_t)(op) << 24) | (uint16_t)(imm) << 8)
 
 typedef struct {
   uint16_t reg[R_COUNT];
   uint16_t data_mem[65536];
+  uint16_t stack[STACK_SIZE];
+  uint16_t sp;
   uint16_t pc;
   uint32_t *program;
   size_t program_sz;

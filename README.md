@@ -1,19 +1,29 @@
 # BVM: A basic virtual machine implementation in C
 
+## Instructions
+
+| Name | Meaning |
+| ---- | ------- |
+| `PUSH` | Pushes onto the vm's stack |
+| `ADD`, `SUB`, `MUL`, `DIV`, `MOD` | Does binary operators on registers |
+| `TRAP` | Triggers a trap of the VM |
+| `PRNT` vs `OUT` | `OUT` prints it with the format `%d`, while `PRNT` prints the register with the format `%c` |
+| `NOP` | Does nothing |
+| `HALT` | Cleanly exits the VM |
+
+## Traps
+
+Operands:
+* R0 - code
+* R1 & R2 - operand
+
+Available traps:
+* Write to memory - code: `0`
+* Read from memory - code: `1`
+
 ## Quick Start
 
 ``` console
-# Assemble and run program
-$ cc -o asm asm.c
-$ ./asm test.asm test.bin
-Assembled 8 instructions into 'test.bin'.
-$ cc -o main main.c
-$ ./main test.bin
-A
-```
-
-``` console
-# Pre-generate program
 $ cc -o main main.c -DGENERATE
 $ ./main
 $ cc -o main main.c

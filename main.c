@@ -141,6 +141,13 @@ void vm_run(VM *vm) {
     case OP_HALT:
       vm->running = false;
       break;
+
+    case OP_PUSH:
+      imm = (instr >> 8) & 0xFFFF;
+      assert(vm->sp < STACK_SIZE);
+      vm->stack[vm->sp] = imm;
+      vm->sp++;
+      break;
       
     default:
       abort();
