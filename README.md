@@ -3,6 +3,16 @@
 ## Quick Start
 
 ``` console
-$ ./build.sh
-[output]
+# Assemble and run program
+$ cc -o asm asm.c
+$ ./asm test.asm test.bin
+Assembled 8 instructions into 'test.bin'.
+$ cc -o main main.c
+$ ./main test.bin
+
+# Pre-generate program
+$ cc -o main main.c -DGENERATE
+$ ./main
+$ cc -o main main.c
+$ ./main program.bin
 ```

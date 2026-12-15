@@ -148,7 +148,7 @@ void vm_run(VM *vm) {
   }
 }
 
-#if 1
+#ifdef GENERATE
 int main(void) {
   uint32_t program[] = {
     // write 0, 65
@@ -185,4 +185,4 @@ int main(int argc, char **argv) {
   
   return 0;
 }
-#endif // 0
+#endif // GENERATE
