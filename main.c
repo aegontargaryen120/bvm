@@ -148,6 +148,7 @@ void vm_run(VM *vm) {
   }
 }
 
+#ifndef LIB
 #ifdef GENERATE
 int main(void) {
   uint32_t program[] = {
@@ -186,3 +187,4 @@ int main(int argc, char **argv) {
   return 0;
 }
 #endif // GENERATE
+#endif // LIB

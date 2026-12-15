@@ -1,5 +1,5 @@
-#ifndef main_h_
-#define main_h_
+#ifndef MAIN_H_
+#define MAIN_H_
 
 #include <stdint.h>
 #include <stdio.h>
@@ -44,4 +44,4 @@ typedef struct {
 void load_program_from_file(VM *vm, const char *path);
 void vm_run(VM *vm);
 
-#endif /* main_h_ */
+#endif /* MAIN_H_ */
