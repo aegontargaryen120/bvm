@@ -137,10 +137,13 @@ void vm_run(VM *vm) {
         abort();
       }
     } break;
-      
-    default:
+
+    case OP_HALT:
       vm->running = false;
       break;
+      
+    default:
+      abort();
     }
   }
 }
