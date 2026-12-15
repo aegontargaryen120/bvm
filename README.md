@@ -9,7 +9,10 @@ $ ./asm test.asm test.bin
 Assembled 8 instructions into 'test.bin'.
 $ cc -o main main.c
 $ ./main test.bin
+A
+```
 
+``` console
 # Pre-generate program
 $ cc -o main main.c -DGENERATE
 $ ./main
