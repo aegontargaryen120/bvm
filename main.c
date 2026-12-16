@@ -163,7 +163,6 @@ void vm_run(VM *vm) {
     case OP_PUSH:
       imm = (instr >> 8) & 0xFFFF;
       assert(vm->sp < STACK_SIZE, "Stack overflow.\n");
-      assert(vm->sp > 0, "Stack underflow.\n");
       vm->stack[vm->sp] = imm;
       vm->sp++;
       break;
