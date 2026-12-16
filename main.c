@@ -70,12 +70,14 @@ void vm_run(VM *vm) {
   vm->running = true;
   vm->pc = 0;
   vm->sp = 0;
+  vm->csp = 0;
   uint32_t instr;
   uint8_t opcode;
   uint8_t rd;
   uint8_t rs1;
   uint8_t rs2;
   uint16_t imm;
+  uint16_t addr_to_ret_to;
   int code;
   int addr;
   uint16_t value;
@@ -184,10 +186,8 @@ void vm_run(VM *vm) {
       assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
       rs1 = (instr >> 8) & 0xFF;
       assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
-
-      assert(vm->sp < STACK_SIZE, "Stack overflow.\n");
-      
-      if (vm->reg[rd] == vm->reg[rs1]) {
+      assert(vm->sp < STACK_SIZE, "Stack overflow.\n");      
+      if (vm->reg[rd] != vm->reg[rs1]) {
 	vm->stack[vm->sp] = 1;
       }
       else {
@@ -197,16 +197,15 @@ void vm_run(VM *vm) {
       break;
 
     case OP_JZ:
-      assert(vm->sp > 0, "Expected one operand on the stack.\n");
-      assert(vm->sp < STACK_SIZE, "Stack overflow.\n");
-      value = vm->stack[--vm->sp];
+      assert(vm->sp > 0, "Expected one operand on the stack.\n");      
+      value = vm->stack[--vm->sp];      
       if (value == 0) {
 	imm = (instr >> 8) & 0xFFFF;
-	assert(imm < vm->program_sz, "Invalid jump address: %u.\n", imm);
+	assert(imm < vm->program_sz, "Invalid jump address: %u.\n", (unsigned)imm);
 	vm->pc = imm;
       }
       break;
-
+      
     case OP_JMP:
       imm = (instr >> 8) & 0xFFFF;
       assert(imm < vm->program_sz, "Invalid jump address: %u.\n", imm);
@@ -215,11 +214,48 @@ void vm_run(VM *vm) {
 
     case OP_POP:
       rd = (instr >> 16) & 0xFF;
-      assert(rd < R_COUNT, "Invalid register index: %u.\n", rd);
-      assert(vm->sp < STACK_SIZE, "Stack overflow.\n");
+      assert(rd < R_COUNT, "Invalid register index: %u.\n", (unsigned)rd);
       assert(vm->sp > 0, "Stack underflow.\n");
-      vm->reg[rd] = vm->stack[vm->sp - 1];
-      vm->sp--;
+      vm->reg[rd] = vm->stack[--vm->sp];
+      break;
+
+    case OP_READ:
+      rd = (instr >> 16) & 0xFF;
+      assert(rd < R_COUNT, "Invalid register index: %u.\n", rd);
+      imm = instr & 0xFFFF;
+      vm->reg[rd] = vm->data_mem[imm];
+      break;
+
+    case OP_WRITE:
+      rd = (instr >> 16) & 0xFF;
+      assert(rd < R_COUNT, "Invalid register index: %u.\n", rd);
+      imm = instr & 0xFFFF;
+      vm->data_mem[imm] = vm->reg[rd];
+      break;
+
+    case OP_LOAD_OPERANDS:
+      imm = (instr >> 8) & 0xFFFF;
+      assert(imm <= R_COUNT, "Too many operands: %u.\n", (unsigned)imm);
+      assert(vm->sp >= imm, "Not enough operands on the stack.\n");
+      for (uint16_t i = 0; i < imm; ++i) {
+	vm->reg[i] = vm->stack[--vm->sp];
+      }
+      break;
+      
+    case OP_RET:
+      assert(vm->csp > 0, "Call stack underflow.\n");
+      vm->pc = vm->call_stack[--vm->csp];
+      break;
+  
+    case OP_CALL:
+      imm = (instr >> 8) & 0xFFFF;
+      assert(imm < vm->program_sz, "Invalid call address: %u.\n", (unsigned)imm);
+      assert(vm->csp < STACK_SIZE, "Call stack overflow.\n");
+      vm->call_stack[vm->csp++] = vm->pc;
+      vm->pc = imm;
+      break;
+      
+    case OP_LABEL:
       break;
 
     case OP_HALT:
@@ -237,12 +273,20 @@ void vm_run(VM *vm) {
 #ifdef GENERATE
 int main(int argc, char **argv) {
   uint32_t program[] = {
-    ENCODE_I(OP_LDI, 0, 65),
-    ENCODE_I(OP_LDI, 1, '\n'),
+    ENCODE_I(OP_LDI, 0, 1),
+    ENCODE_I(OP_LDI, 1, 5),
+    ENCODE_I(OP_LDI, 2, 0),
+    ENCODE_I(OP_LDI, 3, 1),
+
+    ENCODE_X(OP_LABEL),
+    ENCODE_R(OP_MUL, 0, 0, 1),
+    ENCODE_R(OP_SUB, 1, 1, 3),
+    ENCODE_R(OP_CMP, 1, 2, 0),
+    ENCODE_A(OP_JZ, 10),
+    ENCODE_A(OP_JMP, 4),
+
+    ENCODE_X(OP_LABEL),
     ENCODE_C(OP_OUT, 0),
-    ENCODE_C(OP_PRNT, 0),
-    ENCODE_C(OP_PRNT, 1),
-    ENCODE_X(OP_TRAP),
     ENCODE_X(OP_HALT),
   };
   size_t program_sz = sizeof(program) / sizeof(program[0]);

@@ -33,6 +33,12 @@ typedef enum {
   OP_JZ = 0xD, // jz [imm]
   OP_JMP = 0xE, // jmp [imm]
   OP_POP = 0xF, // pop [rd]
+  OP_READ = 0x1A, // read [rd] [imm]
+  OP_WRITE = 0x1B, // write [rd] [imm]
+  OP_LOAD_OPERANDS = 0x1C, // load_operands [imm]
+  OP_RET = 0x1D, // ret
+  OP_CALL = 0x1E, // call [imm]
+  OP_LABEL = 0x1F, // dummy instruction
   OP_HALT = 0xFF, // halt
 } Opcode;
 
@@ -44,28 +50,42 @@ typedef enum {
   * A-type: [opcode][imm]
   * C-type: [opcode][rd]
   */
-#define ENCODE_I(op, rd, imm)						\
-  (((uint32_t)(op) << 24) | ((uint32_t)(rd) << 16) | (uint16_t)(imm))
-#define ENCODE_R(op, rd, rs1, rs2)					\
-  (((uint32_t)(op) << 24) | ((uint32_t)(rd) << 16) | ((uint32_t)(rs1) << 8) | (uint8_t)(rs2))
-#define ENCODE_X(op) ((uint32_t)(op) << 24)
-#define ENCODE_A(op, imm)				\
-  (((uint32_t)(op) << 24) | ((uint16_t)(imm) << 8))
-#define ENCODE_C(op, rd)				\
-  (((uint32_t)(op) << 24) | (uint32_t)(rd) << 16)
+#define ENCODE_I(op, rd, imm)					\
+  ((((uint32_t)(op) & 0xFF) << 24) |				\
+   (((uint32_t)(rd) & 0xFF) << 16) |				\
+   ((uint16_t)(imm) & 0xFFFF))
+
+#define ENCODE_R(op, rd, rs1, rs2)		\
+  ((((uint32_t)(op) & 0xFF) << 24) |		\
+   (((uint32_t)(rd) & 0xFF) << 16) |		\
+   (((uint32_t)(rs1) & 0xFF) << 8) |		\
+   ((uint8_t)(rs2) & 0xFF))
+
+#define ENCODE_X(op)				\
+  (((uint32_t)(op) & 0xFF) << 24)
+
+#define ENCODE_A(op, imm)			\
+  ((((uint32_t)(op) & 0xFF) << 24) |		\
+   (((uint16_t)(imm) & 0xFFFF) << 8))
+
+#define ENCODE_C(op, rd)			\
+  ((((uint32_t)(op) & 0xFF) << 24) |		\
+   ((uint32_t)(rd) & 0xFF) << 16)
 
 typedef struct {
   uint16_t reg[R_COUNT];
   uint16_t data_mem[65536];
   uint16_t stack[STACK_SIZE];
   uint16_t sp;
+  uint16_t call_stack[STACK_SIZE];
+  uint16_t csp;
   uint16_t pc;
   uint32_t *program;
   size_t program_sz;
   bool running;
 } VM;
 
-void serialize_bytes(uint32_t instruction, uint8_t bytes[8]);
+void serialize_bytes(uint32_t instruction, uint8_t bytes[4]);
 void write_instruction(FILE *f, uint32_t instruction);
 void write_program(const char *path, const uint32_t *program, size_t program_sz);
 
