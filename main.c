@@ -28,6 +28,13 @@ void write_program(const char *path, const uint32_t *program, size_t program_sz)
   assert(fclose(f) == 0, "Could not close file: '%s'.\n", path);
 }
 
+uint32_t deserialize_instruction(const uint8_t bytes[4]) {
+  return ((uint32_t)bytes[0])
+    | ((uint32_t)bytes[1] << 8)
+    | ((uint32_t)bytes[2] << 16)
+    | ((uint32_t)bytes[3] << 24);
+}
+
 void load_program_from_file(VM *vm, const char *path) {
   assert(path != NULL && *path != '\0', "Invalid path: '%s'.\n", path==NULL ? "(null)" : path);
   assert(vm != NULL, "Invalid virtual machine pointer passed to 'load_program_from_file'.\n");
@@ -43,11 +50,14 @@ void load_program_from_file(VM *vm, const char *path) {
 	 "Invalid program: file size is not a multiple of 4.\n");
   size_t program_sz = (size_t)size / sizeof(uint32_t);
   uint32_t *program = malloc(program_sz * sizeof(uint32_t));
-  size_t read = fread(program, sizeof(uint32_t), program_sz, f);
-  assert(read == program_sz, "Could only read %zu/%zu bytes.\n", read, program_sz);
 
+  uint8_t bytes[4];
+  for (size_t i = 0; i < program_sz; ++i) {
+    assert(fread(bytes, 1, 4, f) == 4, "Could not read instruction at index %zu.\n", i);
+    program[i] = deserialize_instruction(bytes);
+  }
   assert(fclose(f) == 0, "Could not close file: '%s'.\n", path);
-
+  
   free(vm->program);
   vm->program = program;
   vm->program_sz = program_sz;

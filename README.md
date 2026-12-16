@@ -22,7 +22,8 @@
 
 ``` console
 $ cc -o main main.c -DGENERATE
-$ ./main
+$ ./main progam.bin
+[...]
 $ cc -o main main.c
 $ ./main program.bin
 ```

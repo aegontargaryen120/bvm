@@ -69,6 +69,7 @@ void serialize_bytes(uint32_t instruction, uint8_t bytes[8]);
 void write_instruction(FILE *f, uint32_t instruction);
 void write_program(const char *path, const uint32_t *program, size_t program_sz);
 
+uint32_t deserialize_instruction(const uint8_t bytes[4]);
 void load_program_from_file(VM *vm, const char *path);
 void vm_run(VM *vm);
 
