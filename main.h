@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <stdbool.h>
 
-#define assert(condition, ...)			\
+#define Assert(condition, ...)			\
   do {						\
     if (!(condition)) {				\
       fprintf(stderr, __VA_ARGS__);		\

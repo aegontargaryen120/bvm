@@ -1,7 +1,7 @@
 #include "main.h"
 
 void serialize_bytes(uint32_t instruction, uint8_t bytes[4]) {
-  assert(bytes != NULL, "Invalid byte buffer for 'serialize_instruction'.\n");
+  Assert(bytes != NULL, "Invalid byte buffer for 'serialize_instruction'.\n");
   bytes[0] = (uint8_t)(instruction & 0xFF);
   bytes[1] = (uint8_t)((instruction >> 8) & 0xFF);
   bytes[2] = (uint8_t)((instruction >> 16) & 0xFF);
@@ -9,23 +9,23 @@ void serialize_bytes(uint32_t instruction, uint8_t bytes[4]) {
 }
 
 void write_instruction(FILE *f, uint32_t instruction) {
-  assert(f != NULL, "Invalid file pointer provided ot 'write_instruction'.\n");
+  Assert(f != NULL, "Invalid file pointer provided ot 'write_instruction'.\n");
   uint8_t bytes[4];
   serialize_bytes(instruction, bytes);
   size_t written = fwrite(bytes, 1, sizeof(bytes), f);
-  assert(written == sizeof(bytes), "Could only write %zu/4 bytes of instruction.\n", written);
+  Assert(written == sizeof(bytes), "Could only write %zu/4 bytes of instruction.\n", written);
   printf("Written %zu/%zu bytes.\n", written, sizeof(bytes));
 }
 
 void write_program(const char *path, const uint32_t *program, size_t program_sz) {
-  assert(path != NULL && *path != '\0', "Invalid path: '%s'.\n", path==NULL ? "(null)" : path);
-  assert(program != NULL || program_sz == 0, "Invalid program provided to 'write_program'.\n");
+  Assert(path != NULL && *path != '\0', "Invalid path: '%s'.\n", path==NULL ? "(null)" : path);
+  Assert(program != NULL || program_sz == 0, "Invalid program provided to 'write_program'.\n");
   FILE *f = fopen(path, "wb");
-  assert(f != NULL, "Could not open file: '%s'.\n", path);
+  Assert(f != NULL, "Could not open file: '%s'.\n", path);
   for (size_t i = 0; i < program_sz; ++i) {
     write_instruction(f, program[i]);
   }
-  assert(fclose(f) == 0, "Could not close file: '%s'.\n", path);
+  Assert(fclose(f) == 0, "Could not close file: '%s'.\n", path);
 }
 
 uint32_t deserialize_instruction(const uint8_t bytes[4]) {
@@ -36,27 +36,27 @@ uint32_t deserialize_instruction(const uint8_t bytes[4]) {
 }
 
 void load_program_from_file(VM *vm, const char *path) {
-  assert(path != NULL && *path != '\0', "Invalid path: '%s'.\n", path==NULL ? "(null)" : path);
-  assert(vm != NULL, "Invalid virtual machine pointer passed to 'load_program_from_file'.\n");
+  Assert(path != NULL && *path != '\0', "Invalid path: '%s'.\n", path==NULL ? "(null)" : path);
+  Assert(vm != NULL, "Invalid virtual machine pointer passed to 'load_program_from_file'.\n");
   FILE *f = fopen(path, "rb");
-  assert(f != NULL, "Could not open file: '%s'.\n", path);
+  Assert(f != NULL, "Could not open file: '%s'.\n", path);
 
-  assert(fseek(f, 0, SEEK_END) != -1, "Could not read to end of file.\n");
+  Assert(fseek(f, 0, SEEK_END) != -1, "Could not read to end of file.\n");
   long size = ftell(f);
-  assert(size != -1, "Invalid file size.\n");
+  Assert(size != -1, "Invalid file size.\n");
   rewind(f);
 
-  assert(size % sizeof(uint32_t) == 0,
+  Assert(size % sizeof(uint32_t) == 0,
 	 "Invalid program: file size is not a multiple of 4.\n");
   size_t program_sz = (size_t)size / sizeof(uint32_t);
   uint32_t *program = malloc(program_sz * sizeof(uint32_t));
 
   uint8_t bytes[4];
   for (size_t i = 0; i < program_sz; ++i) {
-    assert(fread(bytes, 1, 4, f) == 4, "Could not read instruction at index %zu.\n", i);
+    Assert(fread(bytes, 1, 4, f) == 4, "Could not read instruction at index %zu.\n", i);
     program[i] = deserialize_instruction(bytes);
   }
-  assert(fclose(f) == 0, "Could not close file: '%s'.\n", path);
+  Assert(fclose(f) == 0, "Could not close file: '%s'.\n", path);
   
   free(vm->program);
   vm->program = program;
@@ -64,8 +64,8 @@ void load_program_from_file(VM *vm, const char *path) {
 }
 
 void vm_run(VM *vm) {
-  assert(vm != NULL, "Invalid VM.\n");
-  assert(vm->program != NULL || vm->program_sz == 0, "Invalid program.\n");
+  Assert(vm != NULL, "Invalid VM.\n");
+  Assert(vm->program != NULL || vm->program_sz == 0, "Invalid program.\n");
   
   vm->running = true;
   vm->pc = 0;
@@ -89,80 +89,80 @@ void vm_run(VM *vm) {
     switch (opcode) {
     case OP_LDI:
       rd = (instr >> 16) & 0xFF;
-      assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
+      Assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
       imm = instr & 0xFFFF;
       vm->reg[rd] = imm;
       break;
 
     case OP_MOV:
       rd = (instr >> 16) & 0xFF;
-      assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
+      Assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
       rs1 = (instr >> 8) & 0xFF;
-      assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
+      Assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
       vm->reg[rd] = vm->reg[rs1];
       break;
 
     case OP_ADD:
       rd = (instr >> 16) & 0xFF;
-      assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
+      Assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
       rs1 = (instr >> 8) & 0xFF;
-      assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
+      Assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
       rs2 = instr & 0xFF;
-      assert(rs2 < R_COUNT, "Invalid register index: %d.\n", rs2);
+      Assert(rs2 < R_COUNT, "Invalid register index: %d.\n", rs2);
       vm->reg[rd] = vm->reg[rs1] + vm->reg[rs2];
       break;
 
     case OP_SUB:
       rd = (instr >> 16) & 0xFF;
-      assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
+      Assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
       rs1 = (instr >> 8) & 0xFF;
-      assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
+      Assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
       rs2 = instr & 0xFF;
-      assert(rs2 < R_COUNT, "Invalid register index: %d.\n", rs2);
+      Assert(rs2 < R_COUNT, "Invalid register index: %d.\n", rs2);
       vm->reg[rd] = vm->reg[rs1] - vm->reg[rs2];
       break;
 
     case OP_MUL:
       rd = (instr >> 16) & 0xFF;
-      assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
+      Assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
       rs1 = (instr >> 8) & 0xFF;
-      assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
+      Assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
       rs2 = instr & 0xFF;
-      assert(rs2 < R_COUNT, "Invalid register index: %d.\n", rs2);
+      Assert(rs2 < R_COUNT, "Invalid register index: %d.\n", rs2);
       vm->reg[rd] = vm->reg[rs1] * vm->reg[rs2];
       break;
 
     case OP_DIV:
       rd = (instr >> 16) & 0xFF;
-      assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
+      Assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
       rs1 = (instr >> 8) & 0xFF;
-      assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
+      Assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
       rs2 = instr & 0xFF;
-      assert(rs2 < R_COUNT, "Invalid register index: %d.\n", rs2);
-      assert(vm->reg[rs2] != 0, "Division by zero at register index: %d.\n", rs2);
+      Assert(rs2 < R_COUNT, "Invalid register index: %d.\n", rs2);
+      Assert(vm->reg[rs2] != 0, "Division by zero at register index: %d.\n", rs2);
       vm->reg[rd] = vm->reg[rs1] / vm->reg[rs2];
       break;
 
     case OP_MOD:
       rd = (instr >> 16) & 0xFF;
-      assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
+      Assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
       rs1 = (instr >> 8) & 0xFF;
-      assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
+      Assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
       rs2 = instr & 0xFF;
-      assert(rs2 < R_COUNT, "Invalid register index: %d.\n", rs2);
-      assert(vm->reg[rs2] != 0, "Modulo by zero at register index: %d.\n", rs2);
+      Assert(rs2 < R_COUNT, "Invalid register index: %d.\n", rs2);
+      Assert(vm->reg[rs2] != 0, "Modulo by zero at register index: %d.\n", rs2);
       vm->reg[rd] = vm->reg[rs1] % vm->reg[rs2];
       break;
 
     case OP_OUT:
       rd = (instr >> 16) & 0xFF;
-      assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
+      Assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
       printf("%u\n", vm->reg[rd]);
       break;
 
     case OP_PRNT:
       rd = (instr >> 16) & 0xFF;
-      assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
+      Assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
       fputc((unsigned char)vm->reg[rd], stdout);
       break;
 
@@ -176,17 +176,17 @@ void vm_run(VM *vm) {
 
     case OP_PUSH:
       imm = (instr >> 8) & 0xFFFF;
-      assert(vm->sp < STACK_SIZE, "Stack overflow.\n");
+      Assert(vm->sp < STACK_SIZE, "Stack overflow.\n");
       vm->stack[vm->sp] = imm;
       vm->sp++;
       break;
 
     case OP_CMP:
       rd = (instr >> 16) & 0xFF;
-      assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
+      Assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
       rs1 = (instr >> 8) & 0xFF;
-      assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
-      assert(vm->sp < STACK_SIZE, "Stack overflow.\n");      
+      Assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
+      Assert(vm->sp < STACK_SIZE, "Stack overflow.\n");      
       if (vm->reg[rd] != vm->reg[rs1]) {
 	vm->stack[vm->sp] = 1;
       }
@@ -197,60 +197,60 @@ void vm_run(VM *vm) {
       break;
 
     case OP_JZ:
-      assert(vm->sp > 0, "Expected one operand on the stack.\n");      
+      Assert(vm->sp > 0, "Expected one operand on the stack.\n");      
       value = vm->stack[--vm->sp];      
       if (value == 0) {
 	imm = (instr >> 8) & 0xFFFF;
-	assert(imm < vm->program_sz, "Invalid jump address: %u.\n", (unsigned)imm);
+	Assert(imm < vm->program_sz, "Invalid jump address: %u.\n", (unsigned)imm);
 	vm->pc = imm;
       }
       break;
       
     case OP_JMP:
       imm = (instr >> 8) & 0xFFFF;
-      assert(imm < vm->program_sz, "Invalid jump address: %u.\n", imm);
+      Assert(imm < vm->program_sz, "Invalid jump address: %u.\n", imm);
       vm->pc = imm;
       break;
 
     case OP_POP:
       rd = (instr >> 16) & 0xFF;
-      assert(rd < R_COUNT, "Invalid register index: %u.\n", (unsigned)rd);
-      assert(vm->sp > 0, "Stack underflow.\n");
+      Assert(rd < R_COUNT, "Invalid register index: %u.\n", (unsigned)rd);
+      Assert(vm->sp > 0, "Stack underflow.\n");
       vm->reg[rd] = vm->stack[--vm->sp];
       break;
 
     case OP_READ:
       rd = (instr >> 16) & 0xFF;
-      assert(rd < R_COUNT, "Invalid register index: %u.\n", rd);
+      Assert(rd < R_COUNT, "Invalid register index: %u.\n", rd);
       imm = instr & 0xFFFF;
       vm->reg[rd] = vm->data_mem[imm];
       break;
 
     case OP_WRITE:
       rd = (instr >> 16) & 0xFF;
-      assert(rd < R_COUNT, "Invalid register index: %u.\n", rd);
+      Assert(rd < R_COUNT, "Invalid register index: %u.\n", rd);
       imm = instr & 0xFFFF;
       vm->data_mem[imm] = vm->reg[rd];
       break;
 
     case OP_LOAD_OPERANDS:
       imm = (instr >> 8) & 0xFFFF;
-      assert(imm <= R_COUNT, "Too many operands: %u.\n", (unsigned)imm);
-      assert(vm->sp >= imm, "Not enough operands on the stack.\n");
+      Assert(imm <= R_COUNT, "Too many operands: %u.\n", (unsigned)imm);
+      Assert(vm->sp >= imm, "Not enough operands on the stack.\n");
       for (uint16_t i = 0; i < imm; ++i) {
 	vm->reg[i] = vm->stack[--vm->sp];
       }
       break;
       
     case OP_RET:
-      assert(vm->csp > 0, "Call stack underflow.\n");
+      Assert(vm->csp > 0, "Call stack underflow.\n");
       vm->pc = vm->call_stack[--vm->csp];
       break;
   
     case OP_CALL:
       imm = (instr >> 8) & 0xFFFF;
-      assert(imm < vm->program_sz, "Invalid call address: %u.\n", (unsigned)imm);
-      assert(vm->csp < STACK_SIZE, "Call stack overflow.\n");
+      Assert(imm < vm->program_sz, "Invalid call address: %u.\n", (unsigned)imm);
+      Assert(vm->csp < STACK_SIZE, "Call stack overflow.\n");
       vm->call_stack[vm->csp++] = vm->pc;
       vm->pc = imm;
       break;
@@ -291,7 +291,7 @@ int main(int argc, char **argv) {
   };
   size_t program_sz = sizeof(program) / sizeof(program[0]);
 
-  assert(argc == 2, "Invalid arguments.\nUsage: %s <output_file.bin>\n", argv[0]);
+  Assert(argc == 2, "Invalid arguments.\nUsage: %s <output_file.bin>\n", argv[0]);
   const char *out_path = argv[1];
   write_program(out_path, program, program_sz);
   printf("Generated '%s'.\n", out_path);
@@ -300,7 +300,7 @@ int main(int argc, char **argv) {
 #else
 int main(int argc, char **argv) {
   VM vm = {0};
-  assert(argc == 2, "Invalid arguments.\nUsage: %s <input_file.bin>\n", argv[0]);
+  Assert(argc == 2, "Invalid arguments.\nUsage: %s <input_file.bin>\n", argv[0]);
   const char *in_path = argv[1];
   load_program_from_file(&vm, in_path);
   vm_run(&vm);
