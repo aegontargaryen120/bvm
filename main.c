@@ -41,7 +41,7 @@ void load_program_from_file(VM *vm, const char *path) {
 
   size_t program_sz = (size_t)size / sizeof(uint32_t);
   uint32_t *program = malloc(program_sz * sizeof(uint32_t));
-  size_t read = fread(program, sizeof(uint32_t), program_sz * sizeof(uint32_t), f);
+  size_t read = fread(program, sizeof(uint32_t), program_sz, f);
   assert(read == program_sz, "Could only read %zu/%zu bytes.\n", read, program_sz);
 
   assert(fclose(f) == 0, "Could not close file: '%s'.\n", path);
