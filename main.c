@@ -189,7 +189,8 @@ void vm_run(VM *vm) {
     case OP_JZ:
       assert(vm->sp > 0, "Expected one operand on the stack.\n");
       assert(vm->sp < STACK_SIZE, "Stack overflow.\n");
-      if (vm->stack[vm->sp - 1] == 0) {
+      value = vm->stack[--vm->sp];
+      if (value == 0) {
 	imm = (instr >> 8) & 0xFFFF;
 	assert(imm < vm->program_sz, "Invalid jump address: %u.\n", imm);
 	vm->pc = imm;
