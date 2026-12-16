@@ -15,13 +15,8 @@
 
 ## Traps
 
-Operands:
-* R0 - code
-* R1 & R2 - operand
-
-Available traps:
-* Write to memory - code: `0`
-* Read from memory - code: `1`
+> [!NOTE]
+> Currently the `trap` instruction hasn't been implemented.
 
 ## Quick Start
 

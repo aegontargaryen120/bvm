@@ -6,8 +6,13 @@
 #include <stdlib.h>
 #include <stdbool.h>
 
-#define assert(condition)			\
-  if (!(condition)) { abort(); }
+#define assert(condition, ...)			\
+  do {						\
+    if (!(condition)) {				\
+      fprintf(stderr, __VA_ARGS__);		\
+      abort();					\
+    }						\
+  } while (0)
 #define STACK_SIZE 4096
 #define R_COUNT 16
 
@@ -27,15 +32,27 @@ typedef enum {
   OP_CMP = 0xC, // cmp [rd] [rs1]
   OP_JZ = 0xD, // jz [imm]
   OP_JMP = 0xE, // jmp [imm]
-  OP_HALT = 0xF, // halt
+  OP_POP = 0xF, // pop [rd]
+  OP_HALT = 0xFF, // halt
 } Opcode;
 
+/*
+  Four types of instructions:
+  * I-type: [opcode][rd][imm]
+  * R-type: [opcode][rd][rs1][rs2]
+  * X-type: [opcode]
+  * A-type: [opcode][imm]
+  * C-type: [opcode][rd]
+  */
 #define ENCODE_I(op, rd, imm)						\
   (((uint32_t)(op) << 24) | ((uint32_t)(rd) << 16) | (uint16_t)(imm))
 #define ENCODE_R(op, rd, rs1, rs2)					\
   (((uint32_t)(op) << 24) | ((uint32_t)(rd) << 16) | ((uint32_t)(rs1) << 8) | (uint8_t)(rs2))
 #define ENCODE_X(op) ((uint32_t)(op) << 24)
-#define ENCODE_A(op, imm) (((uint32_t)(op) << 24) | (uint16_t)(imm) << 8)
+#define ENCODE_A(op, imm)				\
+  (((uint32_t)(op) << 24) | ((uint16_t)(imm) << 8))
+#define ENCODE_C(op, rd)				\
+  (((uint32_t)(op) << 24) | (uint32_t)(rd) << 16)
 
 typedef struct {
   uint16_t reg[R_COUNT];
@@ -47,6 +64,10 @@ typedef struct {
   size_t program_sz;
   bool running;
 } VM;
+
+void serialize_bytes(uint32_t instruction, uint8_t bytes[8]);
+void write_instruction(FILE *f, uint32_t instruction);
+void write_program(const char *path, const uint32_t *program, size_t program_sz);
 
 void load_program_from_file(VM *vm, const char *path);
 void vm_run(VM *vm);
