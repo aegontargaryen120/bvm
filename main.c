@@ -176,7 +176,6 @@ void vm_run(VM *vm) {
       assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
 
       assert(vm->sp < STACK_SIZE, "Stack overflow.\n");
-      assert(vm->sp > 0, "Stack underflow.\n");
       
       if (vm->reg[rd] == vm->reg[rs1]) {
 	vm->stack[vm->sp] = 1;
@@ -245,14 +244,12 @@ int main(int argc, char **argv) {
 }
 #else
 int main(int argc, char **argv) {
-  VM *vm = malloc(sizeof(VM) * 10);
-  assert(vm != NULL, "Could not allocate memory for the vm.\n");
+  VM vm = {0};
   assert(argc == 2, "Invalid arguments.\nUsage: %s <input_file.bin>\n", argv[0]);
   const char *in_path = argv[1];
-  load_program_from_file(vm, in_path);
-  vm_run(vm);
-  free(vm->program);
-  free(vm);
+  load_program_from_file(&vm, in_path);
+  vm_run(&vm);
+  free(vm.program);
   return 0;
 }
 #endif // GENERATE
