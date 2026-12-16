@@ -39,6 +39,8 @@ void load_program_from_file(VM *vm, const char *path) {
   assert(size != -1, "Invalid file size.\n");
   rewind(f);
 
+  assert(size % sizeof(uint32_t) == 0,
+	 "Invalid program: file size is not a multiple of 4.\n");
   size_t program_sz = (size_t)size / sizeof(uint32_t);
   uint32_t *program = malloc(program_sz * sizeof(uint32_t));
   size_t read = fread(program, sizeof(uint32_t), program_sz, f);
