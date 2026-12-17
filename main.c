@@ -258,6 +258,24 @@ void vm_run(VM *vm) {
     case OP_LABEL:
       break;
 
+    case OP_LOAD:
+      rd = (instr >> 16) & 0xFF;
+      Assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
+      rs1 = (instr >> 8) & 0xFF;
+      Assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
+      Assert(vm->reg[rs1] != 0, "NULL pointer is reserved.\n");
+      vm->reg[rd] = vm->data_mem[vm->reg[rs1]];
+      break;
+
+    case OP_STORE:
+      rd = (instr >> 16) & 0xFF;
+      Assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
+      rs1 = (instr >> 8) & 0xFF;
+      Assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
+      Assert(vm->reg[rs1] != 0, "NULL pointer is reserved.\n");
+      vm->data_mem[vm->reg[rs1]] = vm->reg[rd];
+      break;
+
     case OP_HALT:
       vm->running = false;
       break;
@@ -273,21 +291,9 @@ void vm_run(VM *vm) {
 #ifdef GENERATE
 int main(int argc, char **argv) {
   uint32_t program[] = {
-    ENCODE_I(OP_LDI, 0, 1),
-    ENCODE_I(OP_LDI, 1, 5),
-    ENCODE_I(OP_LDI, 2, 0),
-    ENCODE_I(OP_LDI, 3, 1),
-
-    ENCODE_X(OP_LABEL),
-    ENCODE_R(OP_MUL, 0, 0, 1),
-    ENCODE_R(OP_SUB, 1, 1, 3),
-    ENCODE_R(OP_CMP, 1, 2, 0),
-    ENCODE_A(OP_JZ, 10),
-    ENCODE_A(OP_JMP, 4),
-
-    ENCODE_X(OP_LABEL),
-    ENCODE_C(OP_OUT, 0),
-    ENCODE_X(OP_HALT),
+      ENCODE_I(OP_LDI, 0, 100),    ENCODE_I(OP_LDI, 1, 42),
+      ENCODE_R(OP_STORE, 1, 0, 0), ENCODE_R(OP_LOAD, 2, 0, 0),
+      ENCODE_C(OP_OUT, 2),         ENCODE_X(OP_HALT),
   };
   size_t program_sz = sizeof(program) / sizeof(program[0]);
 

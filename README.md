@@ -14,6 +14,8 @@
 | `JMP` and `JZ` | Unconditional and conditional jump based on top off stack |
 | `CALL` | Calls a label |
 | `RET` | Returns from a label "scope" |
+| `LOAD` | Loads an address stored in `rs1` into `rd` |
+| `STORE` | Puts `rd` into the memory address stored in `rs1` |
 
 ## Traps
 

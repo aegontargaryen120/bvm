@@ -39,6 +39,8 @@ typedef enum {
   OP_RET = 0x1D, // ret
   OP_CALL = 0x1E, // call [imm]
   OP_LABEL = 0x1F, // dummy instruction
+  OP_LOAD = 0x2A, // load [rd] [rs1]
+  OP_STORE = 0x2B, // store [rd] [rs1]
   OP_HALT = 0xFF, // halt
 } Opcode;
 
