@@ -81,6 +81,8 @@ void vm_run(VM *vm) {
   int code;
   int addr;
   uint16_t value;
+  uint16_t len;
+  uint16_t prnt_addr;
 
   while (vm->running && vm->pc < vm->program_sz) {
     instr = vm->program[vm->pc++];
@@ -161,9 +163,14 @@ void vm_run(VM *vm) {
       break;
 
     case OP_PRNT:
-      rd = (instr >> 16) & 0xFF;
-      Assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
-      fputc((unsigned char)vm->reg[rd], stdout);
+      Assert(vm->sp >= 2, "Expected two operands on stack.\n");
+      len = vm->stack[--vm->sp];
+      addr = vm->stack[--vm->sp];
+      Assert((uint32_t)addr + len <= 65536, "String exceeds memory bounds.\n");
+      for (uint16_t i = 0; i < len; ++i) {
+        unsigned char ch = (unsigned char)vm->data_mem[addr + i];
+        fputc(ch, stdout);
+      }
       break;
 
     case OP_TRAP:
