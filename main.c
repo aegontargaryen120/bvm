@@ -162,17 +162,17 @@ void vm_run(VM *vm) {
       printf("%u\n", vm->reg[rd]);
       break;
 
-    case OP_PRNT:
+    case OP_PRNT: 
       Assert(vm->sp >= 2, "Expected two operands on stack.\n");
       len = vm->stack[--vm->sp];
-      addr = vm->stack[--vm->sp];
-      Assert((uint32_t)addr + len <= 65536, "String exceeds memory bounds.\n");
+      prnt_addr = vm->stack[--vm->sp];
+      Assert(len == 0 || prnt_addr != 0, "Attempted to print a NULL string.\n");
+      Assert((uint32_t)prnt_addr + len <= 65536, "String exceeds memory bounds.\n");
       for (uint16_t i = 0; i < len; ++i) {
-        unsigned char ch = (unsigned char)vm->data_mem[addr + i];
-        fputc(ch, stdout);
+        fputc((unsigned char)vm->data_mem[prnt_addr + i], stdout);
       }
       break;
-
+  
     case OP_TRAP:
       code = vm->reg[0];
       printf("Trap activated: %d.\n", code);
@@ -298,9 +298,50 @@ void vm_run(VM *vm) {
 #ifdef GENERATE
 int main(int argc, char **argv) {
   uint32_t program[] = {
-      ENCODE_I(OP_LDI, 0, 100),    ENCODE_I(OP_LDI, 1, 42),
-      ENCODE_R(OP_STORE, 1, 0, 0), ENCODE_R(OP_LOAD, 2, 0, 0),
-      ENCODE_C(OP_OUT, 2),         ENCODE_X(OP_HALT),
+      // Initialise pointer and increment.
+      ENCODE_I(OP_LDI, 1, 1),
+      ENCODE_I(OP_LDI, 2, 1),
+
+      // Store 'H'.
+      ENCODE_I(OP_LDI, 0, 'H'),
+      ENCODE_R(OP_STORE, 0, 1, 0),
+      ENCODE_R(OP_ADD, 1, 1, 2),
+
+      // Store 'e'.
+      ENCODE_I(OP_LDI, 0, 'e'),
+      ENCODE_R(OP_STORE, 0, 1, 0),
+      ENCODE_R(OP_ADD, 1, 1, 2),
+
+      // Store 'l'.
+      ENCODE_I(OP_LDI, 0, 'l'),
+      ENCODE_R(OP_STORE, 0, 1, 0),
+      ENCODE_R(OP_ADD, 1, 1, 2),
+
+      // Store 'l'.
+      ENCODE_I(OP_LDI, 0, 'l'),
+      ENCODE_R(OP_STORE, 0, 1, 0),
+      ENCODE_R(OP_ADD, 1, 1, 2),
+
+      // Store 'o'.
+      ENCODE_I(OP_LDI, 0, 'o'),
+      ENCODE_R(OP_STORE, 0, 1, 0),
+      ENCODE_R(OP_ADD, 1, 1, 2),
+
+      // Store '!'.
+      ENCODE_I(OP_LDI, 0, '!'),
+      ENCODE_R(OP_STORE, 0, 1, 0),
+      ENCODE_R(OP_ADD, 1, 1, 2),
+
+      // Store newline.
+      ENCODE_I(OP_LDI, 0, '\n'),
+      ENCODE_R(OP_STORE, 0, 1, 0),
+
+      // Print string at address 1, length 7.
+      ENCODE_A(OP_PUSH, 1),
+      ENCODE_A(OP_PUSH, 7),
+      ENCODE_X(OP_PRNT),
+
+      ENCODE_X(OP_HALT),
   };
   size_t program_sz = sizeof(program) / sizeof(program[0]);
 

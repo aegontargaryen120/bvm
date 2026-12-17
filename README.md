@@ -32,7 +32,7 @@
 > [!NOTE]
 > You need to write the string character-by-character into memory, then push the first address onto the stack, and the length of the string on the stack.
 > [!TIP]
-> In order, push the length first, then the address.
+> In order, push the address first, then the length.
 
 ## Semantics of the `CMP` instruction
 
