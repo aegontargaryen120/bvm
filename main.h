@@ -85,12 +85,13 @@ typedef enum {
    ((uint32_t)(rd) & 0xFF) << 16)
 
 typedef enum {
-  COND_FLAGS_EQ = 1 << 0,
-  COND_FLAGS_NEQ = 1 << 1,
-  COND_FLAGS_LT = 1 << 2,
-  COND_FLAGS_GT = 1 << 3,
-  COND_FLAGS_LE = 1 << 4,
-  COND_FLAGS_GE = 1 << 5,
+  COND_FLAGS_FALSE,
+  COND_FLAGS_EQ,
+  COND_FLAGS_NEQ,
+  COND_FLAGS_LT,
+  COND_FLAGS_GT,
+  COND_FLAGS_LE,
+  COND_FLAGS_GE,
 } CondFlags;
 
 typedef struct {

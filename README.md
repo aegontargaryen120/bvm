@@ -45,12 +45,12 @@
 
 ## Jump instructions
 
-* JMP_EQ
-* JMP_NEQ
-* JMP_LT
-* JMP_GT
-* JMP_LE
-* JMP_GE
+* JEQ
+* JNEQ
+* JLT
+* JGT
+* JLE
+* JGE
 
 ## Quick Start
 
@@ -58,6 +58,8 @@
 $ cc -o main main.c -DGENERATE
 $ ./main test.bin
 [...]
+Generated 'test.bin'
 $ cc -o main main.c
 $ ./main test.bin
+Hello, world!
 ```

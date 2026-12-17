@@ -271,6 +271,7 @@ void vm_run(VM *vm) {
       Assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
       rs1 = (instr >> 8) & 0xFF;
       Assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
+      vm->cflags = COND_FLAGS_FALSE;
       if (vm->reg[rd] == vm->reg[rs1]) {
 	vm->cflags = COND_FLAGS_EQ;
       }
@@ -281,6 +282,7 @@ void vm_run(VM *vm) {
       Assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
       rs1 = (instr >> 8) & 0xFF;
       Assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
+      vm->cflags = COND_FLAGS_FALSE;
       if (vm->reg[rd] != vm->reg[rs1]) {
 	vm->cflags = COND_FLAGS_NEQ;
       }
@@ -291,6 +293,7 @@ void vm_run(VM *vm) {
       Assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
       rs1 = (instr >> 8) & 0xFF;
       Assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
+      vm->cflags = COND_FLAGS_FALSE;
       if (vm->reg[rd] < vm->reg[rs1]) {
 	vm->cflags = COND_FLAGS_LT;
       }
@@ -301,6 +304,7 @@ void vm_run(VM *vm) {
       Assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
       rs1 = (instr >> 8) & 0xFF;
       Assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
+      vm->cflags = COND_FLAGS_FALSE;
       if (vm->reg[rd] > vm->reg[rs1]) {
 	vm->cflags = COND_FLAGS_GT;
       }
@@ -311,6 +315,7 @@ void vm_run(VM *vm) {
       Assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
       rs1 = (instr >> 8) & 0xFF;
       Assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
+      vm->cflags = COND_FLAGS_FALSE;
       if (vm->reg[rd] <= vm->reg[rs1]) {
 	vm->cflags = COND_FLAGS_LE;
       }
@@ -321,6 +326,7 @@ void vm_run(VM *vm) {
       Assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
       rs1 = (instr >> 8) & 0xFF;
       Assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
+      vm->cflags = COND_FLAGS_FALSE;
       if (vm->reg[rd] >= vm->reg[rs1]) {
 	vm->cflags = COND_FLAGS_GE;
       }
@@ -410,6 +416,41 @@ int main(int argc, char **argv) {
       ENCODE_R(OP_STORE, 0, 1, 0),
       ENCODE_R(OP_ADD, 1, 1, 2),
 
+      // Store ','
+      ENCODE_I(OP_LDI, 0, ','),
+      ENCODE_R(OP_STORE, 0, 1, 0),
+      ENCODE_R(OP_ADD, 1, 1, 2),
+
+      // Store ' '
+      ENCODE_I(OP_LDI, 0, ' '),
+      ENCODE_R(OP_STORE, 0, 1, 0),
+      ENCODE_R(OP_ADD, 1, 1, 2),
+
+      // Store 'w'
+      ENCODE_I(OP_LDI, 0, 'w'),
+      ENCODE_R(OP_STORE, 0, 1, 0),
+      ENCODE_R(OP_ADD, 1, 1, 2),
+
+      // Store 'o'
+      ENCODE_I(OP_LDI, 0, 'o'),
+      ENCODE_R(OP_STORE, 0, 1, 0),
+      ENCODE_R(OP_ADD, 1, 1, 2),
+
+      // Store 'r'
+      ENCODE_I(OP_LDI, 0, 'r'),
+      ENCODE_R(OP_STORE, 0, 1, 0),
+      ENCODE_R(OP_ADD, 1, 1, 2),
+
+      // Store 'l'
+      ENCODE_I(OP_LDI, 0, 'l'),
+      ENCODE_R(OP_STORE, 0, 1, 0),
+      ENCODE_R(OP_ADD, 1, 1, 2),
+
+      // Store 'd'
+      ENCODE_I(OP_LDI, 0, 'd'),
+      ENCODE_R(OP_STORE, 0, 1, 0),
+      ENCODE_R(OP_ADD, 1, 1, 2),
+
       // Store '!'.
       ENCODE_I(OP_LDI, 0, '!'),
       ENCODE_R(OP_STORE, 0, 1, 0),
@@ -421,7 +462,7 @@ int main(int argc, char **argv) {
 
       // Print string at address 1, length 7.
       ENCODE_A(OP_PUSH, 1),
-      ENCODE_A(OP_PUSH, 7),
+      ENCODE_A(OP_PUSH, 14),
       ENCODE_X(OP_PRNT),
 
       ENCODE_X(OP_HALT),
