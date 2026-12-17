@@ -188,27 +188,10 @@ void vm_run(VM *vm) {
       vm->sp++;
       break;
 
-    case OP_CMP:
-      rd = (instr >> 16) & 0xFF;
-      Assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
-      rs1 = (instr >> 8) & 0xFF;
-      Assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
-      Assert(vm->sp < STACK_SIZE, "Stack overflow.\n");      
-      if (vm->reg[rd] != vm->reg[rs1]) {
-	vm->stack[vm->sp] = 1;
-      }
-      else {
-	vm->stack[vm->sp] = 0;
-      }
-      vm->sp++;
-      break;
-
-    case OP_JZ:
-      Assert(vm->sp > 0, "Expected one operand on the stack.\n");      
-      value = vm->stack[--vm->sp];      
-      if (value == 0) {
-	imm = (instr >> 8) & 0xFFFF;
-	Assert(imm < vm->program_sz, "Invalid jump address: %u.\n", (unsigned)imm);
+    case OP_JEQ:
+      imm = (instr >> 8) & 0xFFFF;
+      Assert(imm < vm->program_sz, "Invalid jump address: %u.\n", imm);
+      if (vm->cflags == COND_FLAGS_EQ) {
 	vm->pc = imm;
       }
       break;
@@ -281,6 +264,106 @@ void vm_run(VM *vm) {
       Assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
       Assert(vm->reg[rs1] != 0, "NULL pointer is reserved.\n");
       vm->data_mem[vm->reg[rs1]] = vm->reg[rd];
+      break;
+
+    case OP_EQ:
+      rd = (instr >> 16) & 0xFF;
+      Assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
+      rs1 = (instr >> 8) & 0xFF;
+      Assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
+      if (vm->reg[rd] == vm->reg[rs1]) {
+	vm->cflags = COND_FLAGS_EQ;
+      }
+      break;
+
+    case OP_NEQ:
+      rd = (instr >> 16) & 0xFF;
+      Assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
+      rs1 = (instr >> 8) & 0xFF;
+      Assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
+      if (vm->reg[rd] != vm->reg[rs1]) {
+	vm->cflags = COND_FLAGS_NEQ;
+      }
+      break;
+
+    case OP_LT:
+      rd = (instr >> 16) & 0xFF;
+      Assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
+      rs1 = (instr >> 8) & 0xFF;
+      Assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
+      if (vm->reg[rd] < vm->reg[rs1]) {
+	vm->cflags = COND_FLAGS_LT;
+      }
+      break;
+
+    case OP_GT:
+      rd = (instr >> 16) & 0xFF;
+      Assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
+      rs1 = (instr >> 8) & 0xFF;
+      Assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
+      if (vm->reg[rd] > vm->reg[rs1]) {
+	vm->cflags = COND_FLAGS_GT;
+      }
+      break;
+
+    case OP_LE:
+      rd = (instr >> 16) & 0xFF;
+      Assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
+      rs1 = (instr >> 8) & 0xFF;
+      Assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
+      if (vm->reg[rd] <= vm->reg[rs1]) {
+	vm->cflags = COND_FLAGS_LE;
+      }
+      break;
+
+    case OP_GE:
+      rd = (instr >> 16) & 0xFF;
+      Assert(rd < R_COUNT, "Invalid register index: %d.\n", rd);
+      rs1 = (instr >> 8) & 0xFF;
+      Assert(rs1 < R_COUNT, "Invalid register index: %d.\n", rs1);
+      if (vm->reg[rd] >= vm->reg[rs1]) {
+	vm->cflags = COND_FLAGS_GE;
+      }
+      break;
+
+    case OP_JNEQ:
+      imm = (instr >> 8) & 0xFFFF;
+      Assert(imm < vm->program_sz, "Invalid jump address: %d.\n", imm);
+      if (vm->cflags == COND_FLAGS_NEQ) {
+	vm->pc = imm;
+      }
+      break;
+
+    case OP_JLT:
+      imm = (instr >> 8) & 0xFFFF;
+      Assert(imm < vm->program_sz, "Invalid jump address: %d.\n", imm);
+      if (vm->cflags == COND_FLAGS_LT) {
+	vm->pc = imm;
+      }
+      break;
+
+    case OP_JGT:
+      imm = (instr >> 8) & 0xFFFF;
+      Assert(imm < vm->program_sz, "Invalid jump address: %d.\n", imm);
+      if (vm->cflags == COND_FLAGS_GT) {
+	vm->pc = imm;
+      }
+      break;
+
+    case OP_JLE:
+      imm = (instr >> 8) & 0xFFFF;
+      Assert(imm < vm->program_sz, "Invalid jump address: %d.\n", imm);
+      if (vm->cflags == COND_FLAGS_LE) {
+	vm->pc = imm;
+      }
+      break;
+
+    case OP_JGE:
+      imm = (instr >> 8) & 0xFFFF;
+      Assert(imm < vm->program_sz, "Invalid jump address: %d.\n", imm);
+      if (vm->cflags == COND_FLAGS_GE) {
+	vm->pc = imm;
+      }
       break;
 
     case OP_HALT:

@@ -29,18 +29,28 @@ typedef enum {
   OP_TRAP = 0x9,  // trap
   OP_NOP = 0xA,   // nop
   OP_PUSH = 0xB, // push [imm]
-  OP_CMP = 0xC, // cmp [rd] [rs1]
-  OP_JZ = 0xD, // jz [imm]
+  OP_EQ = 0xC, // eq [rd] [rs1]
+  OP_JEQ = 0xD, // jeq [imm]
   OP_JMP = 0xE, // jmp [imm]
   OP_POP = 0xF, // pop [rd]
-  OP_READ = 0x1A, // read [rd] [imm]
-  OP_WRITE = 0x1B, // write [rd] [imm]
-  OP_LOAD_OPERANDS = 0x1C, // load_operands [imm]
-  OP_RET = 0x1D, // ret
-  OP_CALL = 0x1E, // call [imm]
-  OP_LABEL = 0x1F, // dummy instruction
-  OP_LOAD = 0x2A, // load [rd] [rs1]
-  OP_STORE = 0x2B, // store [rd] [rs1]
+  OP_READ = 0x10, // read [rd] [imm]
+  OP_WRITE = 0x11, // write [rd] [imm]
+  OP_LOAD_OPERANDS = 0x12, // load_operands [imm]
+  OP_RET = 0x13, // ret
+  OP_CALL = 0x14, // call [imm]
+  OP_LABEL = 0x15, // dummy instruction
+  OP_LOAD = 0x16, // load [rd] [rs1]
+  OP_STORE = 0x17, // store [rd] [rs1]
+  OP_NEQ = 0x18, // neq [rd] [rs1]
+  OP_LT = 0x19, // lt [rd] [rs1]
+  OP_GT = 0x1A, // gt [rd] [rs1]
+  OP_LE = 0x1B, // le [rd] [rs1]
+  OP_GE = 0x1C, // ge [rd] [rs1]
+  OP_JNEQ = 0x1D, // jneq [imm]
+  OP_JLT = 0x1E, // jlt [imm]
+  OP_JGT = 0x1F, // jgt [imm]
+  OP_JLE = 0x20, // jle [imm]
+  OP_JGE = 0x21, // jge [imm]
   OP_HALT = 0xFF, // halt
 } Opcode;
 
@@ -74,6 +84,15 @@ typedef enum {
   ((((uint32_t)(op) & 0xFF) << 24) |		\
    ((uint32_t)(rd) & 0xFF) << 16)
 
+typedef enum {
+  COND_FLAGS_EQ = 1 << 0,
+  COND_FLAGS_NEQ = 1 << 1,
+  COND_FLAGS_LT = 1 << 2,
+  COND_FLAGS_GT = 1 << 3,
+  COND_FLAGS_LE = 1 << 4,
+  COND_FLAGS_GE = 1 << 5,
+} CondFlags;
+
 typedef struct {
   uint16_t reg[R_COUNT];
   uint16_t data_mem[65536];
@@ -82,6 +101,7 @@ typedef struct {
   uint16_t call_stack[STACK_SIZE];
   uint16_t csp;
   uint16_t pc;
+  CondFlags cflags;
   uint32_t *program;
   size_t program_sz;
   bool running;

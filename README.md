@@ -10,8 +10,7 @@
 | `OUT` | `OUT` prints the register with the format `%d` |
 | `NOP` | Does nothing |
 | `HALT` | Cleanly exits the VM |
-| `CMP` | Compares two registers; pushes 1 if yes and 0 if no |
-| `JMP` and `JZ` | Unconditional and conditional jump based on top off stack |
+| `JMP` | Unconditional jump |
 | `CALL` | Calls a label |
 | `RET` | Returns from a label "scope" |
 | `LOAD` | Loads an address stored in `rs1` into `rd` |
@@ -35,9 +34,23 @@
 > [!TIP]
 > In order, push the address first, then the length.
 
-## Semantics of the `CMP` instruction
+## Comparison instructions
 
-> **The `CMP` instruction pushes `0` to the stack when equal, and `1` when not equal.**
+* EQ
+* NEQ
+* LT
+* GT
+* LE
+* GE
+
+## Jump instructions
+
+* JMP_EQ
+* JMP_NEQ
+* JMP_LT
+* JMP_GT
+* JMP_LE
+* JMP_GE
 
 ## Quick Start
 
