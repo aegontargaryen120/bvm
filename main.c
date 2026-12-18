@@ -397,6 +397,10 @@ void disassemble(const uint32_t *program, size_t program_sz) {
   uint16_t len;
   uint16_t prnt_addr;
 
+  printf("------------------------------\n");
+  printf("DISASSEMBLY:\n");
+  printf("------------------------------\n");
+  
   for (size_t i = 0; i < program_sz; ++i) {
     instr = program[i];
     opcode = (instr >> 24) & 0xFF;
@@ -636,6 +640,8 @@ void disassemble(const uint32_t *program, size_t program_sz) {
       break;
     }
   }
+
+  printf("\n------------------------------\n\n");
 }
 
 static char *shift(int *argc, char ***argv) {
