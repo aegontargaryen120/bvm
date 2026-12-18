@@ -52,18 +52,18 @@
 * JLE
 * JGE
 
+## Script
+
+Yes, this virtual machine comes with a scripting language that can `print("Hello, world!\n");`. See [Quick Start](#quick-start) for setup.
+
 ## Quick Start
 
-To generate a test program that prints `Hello, world!`, you can use:
-
 ``` console
-$ cc -o main main.c -DGENERATE && ./main test.bin
+$ cd script
+$ make -B
+$ cd ..
+$ cc -o bvm main.c
+$ ./script/compiler test.bsc output.bin
+$ ./bvm -i output.bin
+Hello, world!
 ```
-
-To run it, you simply compile without the generate flag and use:
-
-``` console
-$ cc -o main main.c && ./main -h
-```
-
-And the help menu will tell you what to do.
