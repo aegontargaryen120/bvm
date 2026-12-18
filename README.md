@@ -54,12 +54,16 @@
 
 ## Quick Start
 
+To generate a test program that prints `Hello, world!`, you can use:
+
 ``` console
-$ cc -o main main.c -DGENERATE
-$ ./main test.bin
-[...]
-Generated 'test.bin'
-$ cc -o main main.c
-$ ./main test.bin
-Hello, world!
+$ cc -o main main.c -DGENERATE && ./main test.bin
 ```
+
+To run it, you simply compile without the generate flag and use:
+
+``` console
+$ cc -o main main.c && ./main -h
+```
+
+And the help menu will tell you what to do.

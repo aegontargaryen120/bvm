@@ -25,7 +25,7 @@ typedef enum {
   OP_DIV = 0x5,   // div [rd] [rs1] [rs2]
   OP_MOD = 0x6,   // mod [rd] [rs1] [rs2]
   OP_OUT = 0x7,   // out [rd]
-  OP_PRNT = 0x8,  // prnt [rd]
+  OP_PRNT = 0x8,  // prnt
   OP_TRAP = 0x9,  // trap
   OP_NOP = 0xA,   // nop
   OP_PUSH = 0xB, // push [imm]
@@ -115,5 +115,7 @@ void write_program(const char *path, const uint32_t *program, size_t program_sz)
 uint32_t deserialize_instruction(const uint8_t bytes[4]);
 void load_program_from_file(VM *vm, const char *path);
 void vm_run(VM *vm);
+
+void disassemble(const uint32_t *program, size_t program_sz);
 
 #endif /* MAIN_H_ */
